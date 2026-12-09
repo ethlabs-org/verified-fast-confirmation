@@ -37,6 +37,10 @@ private def publicWitnesses : Array Name :=
     ``FastConfirmation.Spec.FullTwelveWitness.changed_root_safe_from_next_slot,
     ``FastConfirmation.Spec.FullTwelveWitness.delayed_receipts_are_first,
     ``FastConfirmation.Spec.FullTwelveWitness.ffg_interpretation_fidelity,
+    ``FastConfirmation.Spec.ProposerBoostPremiseWitness.full_bundle_witness,
+    ``FastConfirmation.Spec.ProposerBoostPremiseWitness.proposer_boost_exercised,
+    ``FastConfirmation.Spec.ProposerBoostPremiseWitness.changed_root_safe_from_next_slot,
+    ``FastConfirmation.Spec.ProposerBoostPremiseWitness.ffg_interpretation_fidelity,
     ``FastConfirmation.Spec.TargetEdgePremiseWitness.full_bundle_witness,
     ``FastConfirmation.Spec.TargetEdgePremiseWitness.target_edge_support_exercised,
     ``FastConfirmation.Spec.TargetEdgePremiseWitness.target_edge_safe_from_next_slot,
@@ -328,7 +332,7 @@ run_cmd do
   unless fingerprint == (12851116979866898367 : UInt64) do
     throwError "review surface statement type changed: {fingerprint}"
   let witnessHash ← ofExcept <| witnessFingerprint env publicWitnesses
-  unless witnessHash == (702427541233167940 : UInt64) do
+  unless witnessHash == (18105079471801933420 : UInt64) do
     throwError "public witness statement or definition closure changed: {witnessHash}"
   IO.println s!"public witness statements and definition closure passed ({witnessHash})"
   IO.println s!"review surface types passed ({fingerprint})"

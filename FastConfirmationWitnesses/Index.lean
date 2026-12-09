@@ -10,6 +10,7 @@ public import FastConfirmationWitnesses.NonVacuity.TargetEdgePremises
 public import FastConfirmationWitnesses.NonVacuity.FullTwelveEnvelopePremises
 public import FastConfirmationWitnesses.NonVacuity.FullTwelveEnvelopeBranches
 public import FastConfirmationWitnesses.NonVacuity.ByzantinePremises
+public import FastConfirmationWitnesses.NonVacuity.ProposerBoostPremises
 
 /-!
 # Witness index
@@ -25,7 +26,8 @@ next-slot safety run with one-second slots, the same run
 with the real genesis stub,
 a one-second target-edge run,
 a one-second run with Byzantine weight and a slashing, a 12-second
-full-bundle run, and a 12-second run with an accepted payload envelope. It
+full-bundle run, a 12-second run with an accepted payload envelope, and a
+12-second run with positive proposer score boost (`proposer_score_boost = 40`). It
 also names two counterexamples to same-second head agreement at mid-second
 prefixes under the counterexample synchrony record, and a raw checkpoint-sync filter
 regression. The latter confirms a child at slot 14 and loses it at slot 20.
@@ -78,8 +80,9 @@ and rewrite by `interface_eq_lookupInterface`. The concrete child and carrier
 states are literals that the pointwise concrete transition checks by kernel
 reduction.
 
-Five families take `zeroRoot := anchorRoot`: the next-slot, target-edge,
-Byzantine, twelve-second, and twelve-second envelope runs. Python cannot make
+Six families take `zeroRoot := anchorRoot`: the next-slot, target-edge,
+Byzantine, twelve-second, twelve-second envelope, and positive proposer-boost
+runs. Python cannot make
 this choice, because `ZERO_HASH` is not the genesis root. With it, the genesis
 stub reads as the anchor checkpoint in the honest votes. The genesis-stub run
 keeps a separate `zeroRoot`, as Python does. It is still not a
@@ -88,7 +91,8 @@ slots per epoch, `attestation_due_bps = 0`, zero proposer boost, an oracle that
 accepts every block, a base signature check that accepts exactly the ground
 votes, and the genesis payload fields of `FFGBeaconState.genesis`. Every
 full-bundle run makes the same kind of choices: the twelve-second runs use
-twelve-second slots and a 2500 basis-point attestation due time, and the
+twelve-second slots and a 2500 basis-point attestation due time, the positive
+proposer-boost run sets `proposer_score_boost = 40`, and the
 Byzantine run has five validators.
 
 * `ConcreteBridge.SafetyPremises`, the public premise:
@@ -158,6 +162,21 @@ Byzantine run has five validators.
   its Gloas weight beside the EMPTY choice. `gloas_discount_sample` computes
   zero carrier discount after verification. `fcr_branch_samples` checks
   selection, finalized reset, and late selector bypass.
+* Positive proposer-boost bundle:
+  `ProposerBoostPremiseWitness.full_bundle_witness` proves the public premise
+  for the run `ProposerBoostBridgeRun`, with 12,000 ms slots, a 3,000 ms vote
+  deadline, and `proposer_score_boost = 40`.
+  `ProposerBoostPremiseWitness.proposer_boost_exercised` proves that timely
+  arrival of the slot-one child at second 12 sets `proposer_boost_root` to
+  `some childRoot`, enables `should_apply_proposer_boost`, and adds a strictly
+  positive proposer score in `get_weight`, and that the scheduled FCR call from
+  second 23 to 24 computes positive `compute_proposer_score`, raises
+  `compute_safety_threshold` from 75 (under zero boost) to 95, and confirms the
+  child with attestation score 100.
+  `ProposerBoostPremiseWitness.carrier_proposer_boost_exercised` checks timely
+  arrival of the slot-eight carrier at second 96.
+  `ProposerBoostPremiseWitness.changed_root_safe_from_next_slot` applies
+  `confirmed_root_safe_from_next_slot` to the confirmed child.
 * The internal record `Execution.NextSlotSafetyPremises` follows from the
   public premise by `ConcreteBridge.SafetyPremises.nextSlotSafetyPremises`.
   The bridge proves the Phase0 source laws
@@ -211,7 +230,8 @@ Byzantine run has five validators.
   `TargetEdgePremiseWitness.ffg_interpretation_fidelity`,
   `FullTwelveEnvelopeWitness.ffg_interpretation_fidelity`,
   `ByzantinePremiseWitness.ffg_interpretation_fidelity`,
-  `GenesisStubPremiseWitness.ffg_interpretation_fidelity`. Each proves the
+  `GenesisStubPremiseWitness.ffg_interpretation_fidelity`,
+  `ProposerBoostPremiseWitness.ffg_interpretation_fidelity`. Each proves the
   fidelity record for the canonical interpretation of its run: the included
   votes are valid members of the accepted carrier body.
 * `EventualCheckpointInclusion` (paper Assumption 3.2 (explicit)) over the
@@ -253,16 +273,18 @@ exercises the previous-result proviso through
 `ByzantinePremiseWitness.previous_result_proviso_exercised`. Both support forms
 are derived by the joint call and endpoint-slot induction. The witness support
 lemmas remain facts about the runs.
-No full-bundle run exercises non-anchor finality, positive Gloas discount, a
-PTC event, or positive proposer boost.
-Every positive run has proposer boost zero. The proposer-score term and
-should_apply_proposer_boost are not exercised positively. The one-second
+The positive proposer-boost run exercises positive `proposer_score_boost` (40),
+`should_apply_proposer_boost`, proposer-score addition in `get_weight`, and
+`compute_proposer_score` in `compute_safety_threshold` through
+`ProposerBoostPremiseWitness.proposer_boost_exercised`.
+No full-bundle run exercises non-anchor finality, positive Gloas discount, or a
+PTC event. The other positive runs have proposer boost zero. The one-second
 runs set `attestation_due_bps` to zero. The main safety runs have four or five
 validators. Each slot committee has one validator, except in the Byzantine run,
 where validator 4 joins the committees of validator 3. Included slashing does
 not mark a validator slashed in state.
 `DeadlineVotePathCandidate` checks that a skipped-boundary schedule fails the
-pre-tick relay. The audited public theorem set has 40 entries. Four regression checks are:
+pre-tick relay. The audited public theorem set has 44 entries. Four regression checks are:
 `CheckpointSyncFilterWitness.normalized_anchor_run_keeps_child`,
 `CheckpointSyncFilterWitness.anchor_only_view_satisfies_inclusion`,
 `EarlyEpochBoundaryWitness.epoch_one_boundary_regression`, and

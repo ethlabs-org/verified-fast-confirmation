@@ -49,6 +49,10 @@ private def publicWitnesses : Array Name :=
     ``FastConfirmation.Spec.FullTwelveWitness.changed_root_safe_from_next_slot,
     ``FastConfirmation.Spec.FullTwelveWitness.delayed_receipts_are_first,
     ``FastConfirmation.Spec.FullTwelveWitness.ffg_interpretation_fidelity,
+    ``FastConfirmation.Spec.ProposerBoostPremiseWitness.full_bundle_witness,
+    ``FastConfirmation.Spec.ProposerBoostPremiseWitness.proposer_boost_exercised,
+    ``FastConfirmation.Spec.ProposerBoostPremiseWitness.changed_root_safe_from_next_slot,
+    ``FastConfirmation.Spec.ProposerBoostPremiseWitness.ffg_interpretation_fidelity,
     ``FastConfirmation.Spec.TargetEdgePremiseWitness.full_bundle_witness,
     ``FastConfirmation.Spec.TargetEdgePremiseWitness.target_edge_support_exercised,
     ``FastConfirmation.Spec.TargetEdgePremiseWitness.target_edge_safe_from_next_slot,
@@ -252,8 +256,8 @@ private def isGeneratedSafePartial (env : Environment) (origins : Array ModuleOr
 
 elab "audit_project_trust" : command => do
   let env ← getEnv
-  unless publicWitnesses.size == 40 do
-    throwError "public theorem witness set must contain exactly 40 declarations"
+  unless publicWitnesses.size == 44 do
+    throwError "public theorem witness set must contain exactly 44 declarations"
   unless publicWitnesses.toList.eraseDups.length == publicWitnesses.size do
     throwError "public theorem witness set contains duplicate declarations"
 
