@@ -85,8 +85,8 @@ the Python checks of the premise.
   estimate as exact.
 - **Upstream changes after the pinned source.** See [Source](#source).
 
-Some protocol paths have no full-bundle witness: competing forks, a positive proposer
-boost, a positive empty-slot discount, PTC events, and non-anchor finality. See
+Some protocol paths have no full-bundle witness: competing forks, a positive
+empty-slot discount, PTC events, and non-anchor finality. See
 [witnesses](docs/WITNESSES.md).
 
 ## Source

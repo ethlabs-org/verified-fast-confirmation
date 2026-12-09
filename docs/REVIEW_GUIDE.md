@@ -2,7 +2,7 @@
 
 Paper citations use [arXiv:2405.00549v4](https://arxiv.org/abs/2405.00549v4).
 
-`ReviewClaims` has one safety field. `review_claims` proves it. The field states observer-store membership and executable ancestry from the next slot. The trust audit checks 40 public executable theorems. Notes on the removed live theorem and the removed paper library are in [Git history](https://github.com/fradamt/verified-fast-confirmation/tree/097d18f/docs/history).
+`ReviewClaims` has one safety field. `review_claims` proves it. The field states observer-store membership and executable ancestry from the next slot. The trust audit checks 44 public executable theorems. Notes on the removed live theorem and the removed paper library are in [Git history](https://github.com/fradamt/verified-fast-confirmation/tree/097d18f/docs/history).
 
 The premise `ConcreteBridge.SafetyPremises` starts the run from the Python genesis
 store of the bridge setup (`ConcreteBridge.ConcreteGenesis`). The genesis state has
@@ -92,6 +92,8 @@ and handler service at the stated slot boundaries.
 │ Selected result         │ A spec-correspondence lemma covers the find_latest_confirmed_descendant note. It is not a review claim.      │
 │ Optional in-slot query  │ Next-slot safety remains open. The counterexamples refute same-second head agreement under the               │
 │                         │ counterexample synchrony record.                                                                             │
+│ Positive proposer boost │ Exercised by ProposerBoostPremiseWitness.full_bundle_witness and proposer_boost_exercised with               │
+│                         │ proposer_score_boost = 40: timely boost in get_weight and raised safety threshold 95 (vs 75).                │
 │ Payload envelope        │ Exercised by FullTwelveEnvelopeWitness.envelope_relay_exercised and                                          │
 │                         │ FullTwelveEnvelopeBridgeRun.single_early_envelope_receipt under the full safety bundle, with an accepted     │
 │                         │ envelope that each node receives once, one node two seconds late.                                            │
@@ -119,7 +121,7 @@ and handler service at the stated slot boundaries.
 
 `scripts/ReviewSurfaceShape.lean` pins the field names of 13 records, the field
 types of 17 records, the claim-type dependency closure, the definition of the
-safety claim, and the 40 public witnesses: their types and the project
+safety claim, and the 44 public witnesses: their types and the project
 definitions, structures, and field names that the types reach. A changed field
 or fixture definition changes this fingerprint.
 
@@ -129,7 +131,7 @@ or fixture definition changes this fingerprint.
 2. **Statements premises:** Read the safety field of `ReviewClaims`. Expand each record in `FastConfirmationStatements/Premises/`. Check the observer, time, horizon, and successful-prefix ranges.
 3. **Externals:** Check the table below against `BeaconFunctionInterface` and `BeaconExternalsPremises`. Check the concrete bridge in `FastConfirmationModel/Execution/ConcreteBridge.lean`, its canonical inclusion relation, and its block-validity oracle. The slashing relay is a separate premise over the literal Python handler.
 4. **Claims:** Read the proof terms in `FastConfirmationProofs/`. Check `confirmed_root_safe_from_next_slot` and `review_claims`.
-5. **Witnesses:** Read `FastConfirmationWitnesses/Index.lean`. Check each run's true guards and vacuous branches. Check the 40 audited public theorems in `scripts/Audit.lean`.
+5. **Witnesses:** Read `FastConfirmationWitnesses/Index.lean`. Check each run's true guards and vacuous branches. Check the 44 audited public theorems in `scripts/Audit.lean`.
 
 ## Trusted boundary
 
@@ -262,7 +264,7 @@ Block and envelope exclusion is checked before the next-slot tick. It permits on
 
 The source of record is fork `fradamt/consensus-specs`, tag `fcr-gloas-fix` (`13f391516`). The [source map](SPEC_MAP.md) records the exact difference from upstream, including the different discount repair that upstream merged on 2026-09-28 (ethereum/consensus-specs PR 5672) after the pinned base. The [conformance harness](conformance.md) compares projected Python and Lean observations. A matching trace does not prove all external contracts or all reachable executions. The `weak-synchrony` branch contains work in progress on weaker timing premises and is outside this review.
 
-`scripts/validate.sh --fast` checks the source pin, document names, import boundary, and hygiene. Full validation builds the libraries, replays all 307 modules through the kernel, and checks imports, reachability, surface shape, premise-field use, and the 40 public witnesses. `scripts/Audit.lean` allows only `propext`, `Classical.choice`, and `Quot.sound`.
+`scripts/validate.sh --fast` checks the source pin, document names, import boundary, and hygiene. Full validation builds the libraries, replays all 309 modules through the kernel, and checks imports, reachability, surface shape, premise-field use, and the 44 public witnesses. `scripts/Audit.lean` allows only `propext`, `Classical.choice`, and `Quot.sound`.
 
 - **Import provenance:** `scripts/Audit.lean` and `scripts/check_imports.py` resolve each module with the rule that Lean uses: the first search path entry that holds its root name. A module must resolve to the project build folder, the toolchain, or a package pinned in `lake-manifest.json` with a tracked source file. A second entry with the same root name, or a local Lean file outside the libraries, fails. The audit decides the owner of each declaration by the resolved file.
 - **No proofs in Model or Statements:** `scripts/Audit.lean` rejects each authored theorem, and each definition or instance whose type is a proposition, from environment metadata. The one exception is `SuccessfulScheduledBlockImport.processedCount_lt`. A keyword scan also rejects an example declaration, which leaves no constant. It scans strings, interpolated strings, character literals, quoted identifiers, and nested comments in one pass.
@@ -277,7 +279,8 @@ The conclusion covers stored boundary outputs in a finite horizon. Committee sam
 not cover an arbitrary in-slot query. The confirmed root is in each honest
 observer's block store from the next slot. The active validator set is fixed.
 No witness has non-anchor finalization, positive Gloas discount, or a PTC
-event. Every positive run uses zero proposer boost. The one-second runs use
+event. Only the positive proposer-boost run uses positive proposer boost (40);
+the other positive runs use zero proposer boost. The one-second runs use
 `attestation_due_bps = 0`. The main safety runs have four or five validators
 and one validator per slot committee, except in the Byzantine run, where validator 4
 joins the committees of validator 3. The theorem

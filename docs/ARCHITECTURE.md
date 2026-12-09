@@ -71,7 +71,7 @@ membership and executable ancestry.
 │StatementReachability.lean  │30 source declarations are claim-reachable from the claim type; no exception remains. It     │
 │                            │derives the inventory rows: the premise structure fields and the proof-valued input fields.  │
 │ReviewSurfaceShape.lean     │Field names of 13 records, field types of 17 records, the claim-type dependency closure, and │
-│                            │the 40 public witnesses remain exact: their types and the project definitions, structures,   │
+│                            │the 44 public witnesses remain exact: their types and the project definitions, structures,   │
 │                            │and field names that the types reach.                                                        │
 │PremiseFieldUse.lean        │The proof of the claim reads each proof-valued field of each input record, found from the    │
 │                            │claim binders; one unread scope field is allowed with a reason.                              │
@@ -80,10 +80,10 @@ membership and executable ancestry.
 │                            │file shadows it.                                                                             │
 │check_doc_names.py          │Backticked Lean names in current documents resolve to declarations or files.                 │
 │Audit.lean                  │Each loaded module resolves to the project build, the toolchain, or a pinned package with a  │
-│                            │tracked source. The 40 audited public theorems have only standard axiom dependencies. No     │
+│                            │tracked source. The 44 audited public theorems have only standard axiom dependencies. No     │
 │                            │forbidden declaration and no authored proof in Model or Statements, except one definition    │
 │                            │obligation, is allowed.                                                                      │
-│check_kernel.sh             │The kernel replays all 307 project modules.                                                  │
+│check_kernel.sh             │The kernel replays all 309 project modules.                                                  │
 │validate.sh                 │Fast checks above; full mode also builds every library and runs Lean checks.                 │
 └────────────────────────────┴─────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
